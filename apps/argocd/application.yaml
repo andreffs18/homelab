@@ -5,14 +5,14 @@ metadata:
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
 spec:
   project: default
   source:
     repoURL: https://github.com/andreffs18/homelab.git
     targetRevision: master
-    path: infrastructure/argocd
-    directory:
-      exclude: application.yaml
+    path: apps/argocd/manifests
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd

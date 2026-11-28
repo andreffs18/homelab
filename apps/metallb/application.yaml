@@ -28,10 +28,8 @@ spec:
             frr:
               enabled: false
     - repoURL: https://github.com/andreffs18/homelab.git
-      targetRevision: HEAD
-      path: infrastructure/metallb
-      directory:
-        exclude: application.yaml
+      targetRevision: master
+      path: apps/metallb/manifests
   # MetalLB injects a caBundle into its webhook and CRD configurations at runtime.
   # ArgoCD would otherwise detect this as a perpetual diff and keep syncing.
   ignoreDifferences:

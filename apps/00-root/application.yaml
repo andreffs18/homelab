@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: homelab-apps
+  namespace: argocd
+  annotations:
+    # The root app manages itself (it finds this file through its own include
+    # glob). Never let a sync prune it, or every child app goes with it.
+    argocd.argoproj.io/sync-options: Prune=false
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/andreffs18/homelab.git
+    targetRevision: master
+    path: apps
+    directory:
+      recurse: true
+      # Picks up every apps/<name>/application.yaml; the manifests/ folders are
+      # skipped. Adding a new app is just a git push — no manual kubectl apply needed.
+      include: '*/application.yaml'
+  destination:
+    server: https://kubernetes.default.svc
+    # Application resources must live in the argocd namespace
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

@@ -5,14 +5,14 @@ metadata:
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
 spec:
   project: default
   source:
     repoURL: https://github.com/andreffs18/homelab.git
     targetRevision: master
-    path: apps/domain-exporter
-    directory:
-      exclude: application.yaml
+    path: apps/domain-exporter/manifests
   destination:
     server: https://kubernetes.default.svc
     namespace: domain-exporter

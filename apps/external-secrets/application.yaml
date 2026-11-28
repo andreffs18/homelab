@@ -26,10 +26,8 @@ spec:
               # kube-prometheus-stack only selects resources labelled with its Helm release name
               release: monitoring
     - repoURL: https://github.com/andreffs18/homelab.git
-      targetRevision: HEAD
-      path: infrastructure/external-secrets
-      directory:
-        exclude: application.yaml
+      targetRevision: master
+      path: apps/external-secrets/manifests
   destination:
     server: https://kubernetes.default.svc
     namespace: external-secrets

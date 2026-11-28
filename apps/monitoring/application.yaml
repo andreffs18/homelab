@@ -5,6 +5,9 @@ metadata:
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
+  annotations:
+    # After external-secrets (wave 1) for the Grafana ExternalSecret; provides the ServiceMonitor/PrometheusRule CRDs the workloads need
+    argocd.argoproj.io/sync-wave: "2"
 spec:
   project: default
   sources:
@@ -16,7 +19,7 @@ spec:
             grafana:
               enabled: true
               admin:
-                # Synced from Bitwarden by apps/monitoring/externalsecret.yaml
+                # Synced from Bitwarden by apps/monitoring/manifests/externalsecret.yaml
                 existingSecret: grafana-admin
                 userKey: admin-user
                 passwordKey: admin-password
@@ -144,9 +147,7 @@ spec:
     # Grafana admin ExternalSecret (synced from Bitwarden)
     - repoURL: https://github.com/andreffs18/homelab.git
       targetRevision: master
-      path: apps/monitoring
-      directory:
-        exclude: application.yaml
+      path: apps/monitoring/manifests
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring

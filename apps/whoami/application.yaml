@@ -5,14 +5,15 @@ metadata:
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
+  annotations:
+    # After monitoring (wave 2) so ServiceMonitor/PrometheusRule CRDs exist
+    argocd.argoproj.io/sync-wave: "3"
 spec:
   project: default
   source:
     repoURL: https://github.com/andreffs18/homelab.git
     targetRevision: master
-    path: apps/whoami
-    directory:
-      exclude: application.yaml
+    path: apps/whoami/manifests
   destination:
     server: https://kubernetes.default.svc
     namespace: whoami
