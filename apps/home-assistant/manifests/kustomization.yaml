@@ -19,3 +19,12 @@ configMapGenerator:
     namespace: home-assistant
     files:
       - scripts/ping_matter_nodes.py
+
+# Image versions live here, not in the StatefulSets (which keep `:stable` as a placeholder).
+# To upgrade, change the tag, push and ArgoCD rolls it out. Both containers of the matter-server pod
+# (server and ping sidecar) use the same image, so one entry covers both.
+images:
+  - name: ghcr.io/home-assistant/home-assistant
+    newTag: 2026.10.1
+  - name: ghcr.io/home-assistant-libs/python-matter-server
+    newTag: 8.1.0
