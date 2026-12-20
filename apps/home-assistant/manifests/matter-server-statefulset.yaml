@@ -47,7 +47,25 @@ spec:
             limits:
               memory: 256Mi
               cpu: 500m
+        # Pings every Matter node after each server (re)start so devices reconnect sooner.
+        # Same image as the server so aiohttp is already available; hostNetwork makes localhost work.
+        - name: ping-nodes
+          image: ghcr.io/home-assistant-libs/python-matter-server:stable
+          command: [python, /scripts/ping_nodes.py]
+          volumeMounts:
+            - name: ping-script
+              mountPath: /scripts
+          resources:
+            requests:
+              memory: 32Mi
+              cpu: 10m
+            limits:
+              memory: 128Mi
+              cpu: 100m
       volumes:
+        - name: ping-script
+          configMap:
+            name: matter-ping-script
         # D-Bus socket so matter-server can talk to BlueZ for BLE commissioning
         - name: bluetooth
           hostPath:
