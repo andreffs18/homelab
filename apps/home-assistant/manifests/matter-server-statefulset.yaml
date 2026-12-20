@@ -51,7 +51,7 @@ spec:
         # Same image as the server so aiohttp is already available; hostNetwork makes localhost work.
         - name: ping-nodes
           image: ghcr.io/home-assistant-libs/python-matter-server:stable
-          command: [python, /scripts/ping_nodes.py]
+          command: [python, /scripts/ping_matter_nodes.py]
           volumeMounts:
             - name: ping-script
               mountPath: /scripts

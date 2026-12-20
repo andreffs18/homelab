@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# ArgoCD runs `kustomize build` on this folder, so only the files listed here are deployed.
+# A new manifest must be added to this list, or ArgoCD never applies it.
+resources:
+  - namespace.yaml
+  - service.yaml
+  - ingress.yaml
+  - statefulset.yaml
+  - matter-server-service.yaml
+  - matter-server-statefulset.yaml
+
+# Built from a real file so the script gets syntax highlighting and linting. The ConfigMap name gets a
+# content hash (matter-ping-script-<hash>) and the StatefulSet reference is rewritten to match, so
+# editing the script restarts the matter-server pod and the sidecar picks up the new code.
+configMapGenerator:
+  - name: matter-ping-script
+    namespace: home-assistant
+    files:
+      - scripts/ping_matter_nodes.py
