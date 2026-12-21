@@ -1,0 +1,43 @@
+# Category "Aqara" in the HA UI. The category is kept in HA's registry (not in git) and follows the automation
+# `id`, so never change the ids below. Migrated unchanged from the UI automations.yaml.
+# This file must be a YAML list (starts with "- "): !include_dir_merge_list silently skips a plain dict.
+- id: '1793479892326'
+  alias: Open Bedroom Curtains - FROM GIT
+  description: ''
+  triggers:
+  - trigger: sun.sunrise
+    options:
+      offset:
+        days: 0
+        hours: 0
+        minutes: 0
+        seconds: 0
+      offset_type: after
+  conditions: []
+  actions:
+  - action: cover.open_cover
+    metadata: {}
+    target:
+      entity_id: cover.aqara_roller_shade_driver_e1
+    data: {}
+  mode: single
+- id: '1793479969708'
+  alias: Close Bedroom Curtains - FROM GIT
+  description: ''
+  triggers:
+  - trigger: sun.sunset
+    options:
+      offset:
+        days: 0
+        hours: 0
+        minutes: 0
+        seconds: 0
+      offset_type: before
+  conditions: []
+  actions:
+  - action: cover.close_cover
+    metadata: {}
+    target:
+      entity_id: cover.aqara_roller_shade_driver_e1
+    data: {}
+  mode: single

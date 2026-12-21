@@ -21,7 +21,7 @@
         snapshot_entities:
           - light.office_lightbulb_office_ambience
     - repeat:
-        for_each: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+        for_each: [0, 60, 120, 180, 240, 300]
         sequence:
           - action: light.turn_on
             target:

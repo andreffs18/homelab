@@ -34,6 +34,7 @@ configMapGenerator:
       - config/configuration.yaml
   - name: ha-automations
     files:
+      - config/automations/aqara.yaml
       - config/automations/rainbow.yaml
 
 
