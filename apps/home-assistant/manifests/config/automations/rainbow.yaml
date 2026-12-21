@@ -1,0 +1,38 @@
+# This file must be a YAML list (starts with "- "): !include_dir_merge_list silently skips a plain dict.
+- id: cycle_through_rainbow
+  alias: "🥇 Cycle through rainbow"
+  description: >-
+    Signal that Home Assistant started with the config from git: the office ambience bulb goes once
+    through the rainbow (12 hues, fully saturated), then returns to what it was doing before.
+    Home Assistant restarts after every config push, so no rainbow after a push means something broke.
+  mode: single
+  triggers:
+    - trigger: homeassistant
+      event: start
+  actions:
+    # HA's start event fires before the Matter bulb reconnects, so wait until it reports a state.
+    - wait_template: "{{ states('light.office_lightbulb_office_ambience') not in ['unavailable', 'unknown'] }}"
+      timeout: "00:05:00"
+      continue_on_timeout: false
+    # Remember on/off, brightness and color, so the light goes back afterwards (off stays off).
+    - action: scene.create
+      data:
+        scene_id: office_ambience_before_rainbow
+        snapshot_entities:
+          - light.office_lightbulb_office_ambience
+    - repeat:
+        for_each: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+        sequence:
+          - action: light.turn_on
+            target:
+              entity_id: light.office_lightbulb_office_ambience
+            data:
+              brightness_pct: 100
+              hs_color: ["{{ repeat.item }}", 100]
+              transition: 1
+          - delay: "00:00:02"
+    - action: scene.turn_on
+      target:
+        entity_id: scene.office_ambience_before_rainbow
+      data:
+        transition: 2

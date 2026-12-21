@@ -1,0 +1,17 @@
+# Managed by git (apps/home-assistant/manifests/config/). The init container "sync-git-config" overwrites
+# /config/configuration.yaml with this file on every pod start, so edits made inside the pod are lost.
+
+# Loads default set of integrations. Do not remove.
+default_config:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+# Automations made in the UI (stored in the volume, not in git)
+automation: !include automations.yaml
+
+# Automations defined in git that are in the automations/ directory
+automation manual: !include_dir_merge_list automations/
+script: !include scripts.yaml
+scene: !include scenes.yaml

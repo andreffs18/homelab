@@ -1,6 +1,9 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
+# Applied to every resource below, including the generated ConfigMaps.
+namespace: home-assistant
+
 # ArgoCD runs `kustomize build` on this folder, so only the files listed here are deployed.
 # A new manifest must be added to this list, or ArgoCD never applies it.
 resources:
@@ -11,14 +14,28 @@ resources:
   - matter-server-service.yaml
   - matter-server-statefulset.yaml
 
-# Built from a real file so the script gets syntax highlighting and linting. The ConfigMap name gets a
-# content hash (matter-ping-script-<hash>) and the StatefulSet reference is rewritten to match, so
-# editing the script restarts the matter-server pod and the sidecar picks up the new code.
+
 configMapGenerator:
+  # Built from a real file so the script gets syntax highlighting and linting. The ConfigMap name gets a
+  # content hash (matter-ping-script-<hash>) and the StatefulSet reference is rewritten to match, so
+  # editing the script restarts the matter-server pod and the sidecar picks up the new code.
   - name: matter-ping-script
-    namespace: home-assistant
     files:
       - scripts/ping_matter_nodes.py
+  # Script of the custom-components-installer init container (HACS, IKEA Bilresa)
+  - name: ha-install-scripts
+    files:
+      - scripts/install_custom_components.sh
+  # Home Assistant config owned by git. Two ConfigMaps because their keys are flat file names; the init
+  # container "sync-git-config" in statefulset.yaml copies them into /config. A new automation file must be
+  # added to the list below. Changing any of these files changes the hash, which restarts the HA pod.
+  - name: ha-config
+    files:
+      - config/configuration.yaml
+  - name: ha-automations
+    files:
+      - config/automations/rainbow.yaml
+
 
 # Image versions live here, not in the StatefulSets (which keep `:stable` as a placeholder).
 # To upgrade, change the tag, push and ArgoCD rolls it out. Both containers of the matter-server pod

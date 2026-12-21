@@ -53,7 +53,7 @@ spec:
           image: ghcr.io/home-assistant-libs/python-matter-server:stable
           command: [python, /scripts/ping_matter_nodes.py]
           volumeMounts:
-            - name: ping-script
+            - name: matter-ping-script
               mountPath: /scripts
           resources:
             requests:
@@ -63,7 +63,7 @@ spec:
               memory: 128Mi
               cpu: 100m
       volumes:
-        - name: ping-script
+        - name: matter-ping-script
           configMap:
             name: matter-ping-script
         # D-Bus socket so matter-server can talk to BlueZ for BLE commissioning
