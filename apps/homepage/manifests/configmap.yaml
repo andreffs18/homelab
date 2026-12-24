@@ -75,6 +75,11 @@ data:
             description: Home automation
             icon: home-assistant.png
             siteMonitor: https://homeassistant.home.andreffs.com
+        - Jellyfin:
+            href: https://jellyfin.home.andreffs.com
+            description: Media server
+            icon: jellyfin.png
+            siteMonitor: https://jellyfin.home.andreffs.com/health
         - tev1:
             href: https://tev1.home.andreffs.com
             description: Ollama classifier API (no auth, LAN only)
