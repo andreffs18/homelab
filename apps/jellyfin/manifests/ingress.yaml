@@ -9,6 +9,13 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-body-size: "0"
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    # Pass video bytes to the client as they arrive instead of buffering the response in nginx
+    # (memory, then temp files on disk). Playback starts sooner, seeking is responsive, and big
+    # files do not fill the ingress pod's disk.
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    # Same for uploads (artwork, subtitles): stream the request body to Jellyfin right away
+    # instead of waiting for nginx to receive all of it first.
+    nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
 spec:
   ingressClassName: nginx
   tls:
