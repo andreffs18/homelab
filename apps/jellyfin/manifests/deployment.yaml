@@ -19,10 +19,16 @@ spec:
         kubernetes.io/hostname: mana
       containers:
         - name: jellyfin
-          image: jellyfin/jellyfin:10.11.0
+          image: jellyfin/jellyfin:10.11.11
           ports: [{ containerPort: 8096 }]
           env:
             - { name: TZ, value: Europe/Lisbon }
+            # Debugging random exit-139 (SIGSEGV) crashes: on a crash .NET writes a dump plus a
+            # JSON crash report (naming the faulting native module) into the config volume.
+            # Remove once the cause is found; dumps can be a few hundred MB each.
+            - { name: DOTNET_DbgEnableMiniDump, value: "1" }
+            - { name: DOTNET_EnableCrashReport, value: "1" }
+            - { name: DOTNET_DbgMiniDumpName, value: /config/dump.%p }
           resources:
             requests: { cpu: 500m, memory: 1Gi }
             limits: { memory: 4Gi }
