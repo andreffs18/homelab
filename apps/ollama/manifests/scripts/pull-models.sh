@@ -1,6 +1,7 @@
 #!/bin/sh
 # Runs in the `pull-models` init container, before the Ollama server container starts.
-# Pulls every model listed in models.txt that is not on the volume yet.
+# Pulls every model listed in models.txt that is not on the volume yet, and removes the ones that are
+# on the volume but no longer listed.
 # Logs: kubectl -n ollama logs deploy/ollama -c pull-models
 
 set -u
@@ -22,9 +23,12 @@ done
 log "server is up"
 
 failed=""
+wanted=/tmp/wanted.txt
+: > "$wanted"
 while read -r model; do
   case "$model" in "" | "#"*) continue ;; esac
   case "$model" in *:*) name="$model" ;; *) name="$model:latest" ;; esac
+  echo "$name" >> "$wanted"
 
   if ollama list | tail -n +2 | cut -d' ' -f1 | grep -qxF "$name"; then
     log "skip $name (already on the volume)"
@@ -38,6 +42,19 @@ while read -r model; do
     fi
   fi
 done < /config/models.txt
+
+# Remove models that are on the volume but no longer in models.txt.
+# Skipped when models.txt has no models, so an empty or broken file never wipes the volume.
+if [ -s "$wanted" ]; then
+  for name in $(ollama list | tail -n +2 | cut -d' ' -f1); do
+    if ! grep -qxF "$name" "$wanted"; then
+      log "removing $name (not in models.txt)"
+      ollama rm "$name" || log "FAILED to remove $name"
+    fi
+  done
+else
+  log "models.txt has no models, skipping removal"
+fi
 
 log "models on the volume:"
 ollama list

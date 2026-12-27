@@ -24,7 +24,7 @@ d1-omni:600m
 laya
 
 # tools
-# llama3.2:3b
+llama3.2:3b
 
 # tools, thinking
 # qwen3:4b
