@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: tev1
+  name: ollama
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -12,10 +12,10 @@ spec:
   source:
     repoURL: https://github.com/andreffs18/homelab.git
     targetRevision: master
-    path: apps/tev1/manifests
+    path: apps/ollama/manifests
   destination:
     server: https://kubernetes.default.svc
-    namespace: tev1
+    namespace: ollama
   syncPolicy:
     automated:
       prune: true

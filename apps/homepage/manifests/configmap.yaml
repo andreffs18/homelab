@@ -80,11 +80,11 @@ data:
             description: Media server
             icon: jellyfin.png
             siteMonitor: https://jellyfin.home.andreffs.com/health
-        - tev1:
-            href: https://tev1.home.andreffs.com
-            description: Ollama classifier API (no auth, LAN only)
+        - Ollama:
+            href: https://ollama.home.andreffs.com
+            description: Ollama API for model benchmarks (no auth, LAN only)
             icon: ollama.png
-            siteMonitor: https://tev1.home.andreffs.com
+            siteMonitor: https://ollama.home.andreffs.com
         - Whoami:
             href: https://whoami.home.andreffs.com
             description: Debug/echo service
