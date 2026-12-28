@@ -1,0 +1,26 @@
+title: Homelab
+favicon: https://raw.githubusercontent.com/gethomepage/homepage/main/public/favicon.ico
+theme: dark
+color: zinc
+headerStyle: boxedWidgets
+cardBlur: md
+useEqualHeights: true
+hideVersion: true
+iconStyle: gradient
+layout:
+  Infrastructure:
+    style: row
+    columns: 2
+    icon: mdi-server-network
+  Monitoring:
+    style: row
+    columns: 4
+    icon: mdi-chart-line
+  Apps:
+    style: row
+    columns: 3
+    icon: mdi-apps
+  Links:
+    style: row
+    columns: 3
+    icon: mdi-link-variant

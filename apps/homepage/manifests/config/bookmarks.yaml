@@ -1,0 +1,13 @@
+- Links:
+    - Homelab repo:
+        - icon: github.png
+          href: https://github.com/andreffs18/homelab
+          description: GitOps source of truth
+    - Cloudflare:
+        - icon: cloudflare.png
+          href: https://dash.cloudflare.com
+          description: DNS for andreffs.com
+    - Bitwarden Secrets:
+        - icon: bitwarden.png
+          href: https://vault.bitwarden.com/#/sm
+          description: Secrets Manager
