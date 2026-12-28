@@ -1,6 +1,6 @@
 - greeting:
     text_size: 3xl
-    text: Welcome home
+    text: Welcome 👋
 - kubernetes:
     cluster:
       show: true
