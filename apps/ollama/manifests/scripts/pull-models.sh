@@ -1,71 +1,36 @@
 #!/bin/sh
 # Runs in the `pull-models` init container, before the Ollama server container starts.
-# Pulls every model listed in models.txt that is not on the volume yet, and removes the ones that are
-# on the volume but no longer listed.
+# Makes the models on the volume match models.txt: pulls the missing ones, removes the unlisted ones.
 # Logs: kubectl -n ollama logs deploy/ollama -c pull-models
 
 set -u
 
-log() { echo "$(date -u +%H:%M:%S) $*"; }
-
-log "starting temporary ollama server"
+# The temporary server is never stopped: the kernel stops it when this container exits.
+# (`kill` is denied in here, probably by AppArmor, and a `wait` on it would hang forever.)
 ollama serve > /tmp/serve.log 2>&1 &
-SERVER_PID=$!
+until ollama list > /dev/null 2>&1; do sleep 1; done
 
-until ollama list > /dev/null 2>&1; do
-  if ! kill -0 "$SERVER_PID" 2> /dev/null; then
-    log "ollama server died, its log:"
-    cat /tmp/serve.log
-    exit 1
-  fi
-  sleep 1
-done
-log "server is up"
+# Names from models.txt without comments and blank lines; a name without a tag means :latest.
+wanted=$(grep -v -e '^#' -e '^$' /config/models.txt | sed '/:/!s/$/:latest/')
+installed=$(ollama list | tail -n +2 | cut -d' ' -f1)
+failed=0
 
-failed=""
-wanted=/tmp/wanted.txt
-: > "$wanted"
-while read -r model; do
-  case "$model" in "" | "#"*) continue ;; esac
-  case "$model" in *:*) name="$model" ;; *) name="$model:latest" ;; esac
-  echo "$name" >> "$wanted"
-
-  if ollama list | tail -n +2 | cut -d' ' -f1 | grep -qxF "$name"; then
-    log "skip $name (already on the volume)"
+for model in $wanted; do
+  if echo "$installed" | grep -qxF "$model"; then
+    echo "skip $model (already on the volume)"
   else
-    log "pulling $name"
-    if ollama pull "$model"; then
-      log "pulled $name"
-    else
-      log "FAILED $name"
-      failed="$failed $name"
-    fi
+    echo "pulling $model"
+    ollama pull "$model" || { echo "FAILED $model"; failed=1; }
   fi
-done < /config/models.txt
+done
 
-# Remove models that are on the volume but no longer in models.txt.
-# Skipped when models.txt has no models, so an empty or broken file never wipes the volume.
-if [ -s "$wanted" ]; then
-  for name in $(ollama list | tail -n +2 | cut -d' ' -f1); do
-    if ! grep -qxF "$name" "$wanted"; then
-      log "removing $name (not in models.txt)"
-      ollama rm "$name" || log "FAILED to remove $name"
-    fi
+# Skipped when models.txt is empty, so a broken file never wipes the volume.
+if [ -n "$wanted" ]; then
+  for model in $installed; do
+    echo "$wanted" | grep -qxF "$model" || { echo "removing $model (not in models.txt)"; ollama rm "$model"; }
   done
-else
-  log "models.txt has no models, skipping removal"
 fi
 
-log "models on the volume:"
+echo "models on the volume:"
 ollama list
-
-# Stop the temporary server. `kill` is denied inside this container (probably AppArmor: signal 0 works but SIGTERM is refused,
-# even as root), and a `wait` on it would hang the init container forever. So the kill is best effort and
-# there is no wait: when this script exits the container is torn down and the kernel stops the server.
-kill "$SERVER_PID" 2> /dev/null || log "could not stop the temporary server, the container exit will"
-
-if [ -n "$failed" ]; then
-  log "failed to pull:$failed"
-  exit 1
-fi
-log "all models present"
+exit "$failed"
