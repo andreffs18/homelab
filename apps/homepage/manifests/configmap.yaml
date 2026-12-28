@@ -99,6 +99,9 @@ data:
         cpu: true
         memory: true
         disk: /
+    - openmeteo:
+        units: metric
+        cache: 5
     - search:
         provider: duckduckgo
         target: _blank
