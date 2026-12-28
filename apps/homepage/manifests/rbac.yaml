@@ -13,6 +13,10 @@ rules:
   - apiGroups: [""]
     resources: ["namespaces", "pods", "nodes"]
     verbs: ["get", "list"]
+  # Homepage lists ingresses whenever kubernetes mode is `cluster` (service auto-discovery), even if unused
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list"]
   - apiGroups: ["metrics.k8s.io"]
     resources: ["nodes", "pods"]
     verbs: ["get", "list"]
