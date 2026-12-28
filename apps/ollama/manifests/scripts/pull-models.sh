@@ -59,8 +59,10 @@ fi
 log "models on the volume:"
 ollama list
 
-kill "$SERVER_PID"
-wait "$SERVER_PID" 2> /dev/null
+# Stop the temporary server. `kill` is denied inside this container (probably AppArmor: signal 0 works but SIGTERM is refused,
+# even as root), and a `wait` on it would hang the init container forever. So the kill is best effort and
+# there is no wait: when this script exits the container is torn down and the kernel stops the server.
+kill "$SERVER_PID" 2> /dev/null || log "could not stop the temporary server, the container exit will"
 
 if [ -n "$failed" ]; then
   log "failed to pull:$failed"

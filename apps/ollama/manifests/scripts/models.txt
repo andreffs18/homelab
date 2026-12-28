@@ -5,7 +5,6 @@
 # (served by /v1/systemone); the groups are split by what else they can do.
 
 # decision
-strands-decider
 kev:0.8b-q8_0
 
 # decision, tools, thinking
@@ -14,8 +13,6 @@ tev1:0.8b
 
 # decision, vision
 d1
-d3.1-nano
-pplx-decider-flash
 
 # decision, vision, audio
 d1-omni:600m
