@@ -4,7 +4,14 @@ metadata:
   name: speakarino
   namespace: speakarino
 spec:
-  replicas: 1
+  replicas: 4
+  # With one pod per node there is no free node for a surge pod, so replace pods in place:
+  # take one down, then start its replacement (the default surge would leave a pod Pending).
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: speakarino
@@ -13,10 +20,15 @@ spec:
       labels:
         app: speakarino
     spec:
-      # The sound card is the node's, so the pod has to run on that node and see /dev/snd.
-      # Without a device plugin that takes a hostPath mount plus privileged (aplay needs root).
-      nodeSelector:
-        kubernetes.io/hostname: mana
+      # One pod per node (4 nodes). The sound card is the node's, so the pod needs /dev/snd; without
+      # a device plugin that takes a hostPath mount plus privileged (aplay needs root).
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app: speakarino
       # Piper (neural text to speech) and its voice are downloaded into a shared folder at every start
       # (needs internet). The linux/amd64 build matches mana. The voice is pinned to v1.0.0: newer voice
       # configs use multi-character phonemes (e.g. "aɪ") that this Piper release aborts on.
