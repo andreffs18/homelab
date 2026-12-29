@@ -14,8 +14,7 @@ spec:
         app: speakarino
     spec:
       # The sound card is the node's, so the pod has to run on that node and see /dev/snd.
-      # Without a device plugin that takes a hostPath mount plus privileged (aplay needs root, like
-      # in the Ansible playbooks).
+      # Without a device plugin that takes a hostPath mount plus privileged (aplay needs root).
       nodeSelector:
         kubernetes.io/hostname: mana
       containers:

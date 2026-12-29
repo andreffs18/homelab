@@ -1,11 +1,20 @@
 #!/bin/sh
-# Same as the speak script of 06-configure-vacuum-webhook.yaml: the text arrives as one argument
-# ($1), never through a shell. Cut to 300 characters so a long text can't hog the speakers.
-# Card 0, device 0 is the analog output, same as 03-configure-audio.yaml. The volume is the host's
-# mixer state, set by that playbook.
+# The text arrives as one argument ($1), never through a shell. Cut to 300 characters so a long
+# text can't hog the speakers. Card 0, device 0 is the analog output.
+# Plays at full Master volume, then puts the previous volume back (also if playing fails). The lock
+# makes concurrent requests wait their turn, so one can't save another's "full" as the old volume.
 set -eu
+exec 9>/tmp/speak.lock
+flock 9
 text=$(printf '%.300s' "$1")
 wav=$(mktemp -t speak.XXXXXX)
-trap 'rm -f "$wav"' EXIT
+# Raw level of the first channel, e.g. "40". Empty if there is no Master control.
+old=$(amixer -c 0 sget Master | sed -n 's/.*Playback \([0-9]*\) \[.*/\1/p' | head -n 1 || true)
+restore() {
+  rm -f "$wav"
+  [ -z "$old" ] || amixer -c 0 -q sset Master "$old"
+}
+trap restore EXIT
+amixer -c 0 -q sset Master 100%
 espeak-ng -v en-gb -s 150 -w "$wav" -- "$text"
 aplay -D plughw:0,0 "$wav"
