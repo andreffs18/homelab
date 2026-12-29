@@ -16,5 +16,5 @@ restore() {
 }
 trap restore EXIT
 amixer -c 0 -q sset Master 100%
-espeak-ng -v en-gb -s 150 -w "$wav" -- "$text"
+printf '%s' "$text" | /piper/piper/piper --model /piper/voice.onnx --output_file "$wav" --quiet
 aplay -D plughw:0,0 "$wav"
