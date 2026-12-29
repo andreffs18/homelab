@@ -9,6 +9,13 @@ metadata:
     # whenever the connection is idle.
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    # The client page is two big files (classes.js about 8.7 MB, assets.epk about 6.7 MB). Without
+    # buffering, nginx hands them to the browser at the browser's pace and the server behind it
+    # closes the connection after about 15 seconds, so the download is cut short and the page
+    # stays white. With buffering nginx takes the whole file from the server at once.
+    nginx.ingress.kubernetes.io/proxy-buffering: "on"
+    nginx.ingress.kubernetes.io/proxy-buffers-number: "8"
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
 spec:
   ingressClassName: nginx
   tls:
