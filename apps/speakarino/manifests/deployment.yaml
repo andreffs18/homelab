@@ -51,7 +51,6 @@ spec:
                   key: token
           ports:
             - containerPort: 9099
-              hostPort: 9099  # also reachable on mana's IP
           volumeMounts:
             - name: hooks
               mountPath: /config

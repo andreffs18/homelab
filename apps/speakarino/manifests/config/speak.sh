@@ -4,6 +4,9 @@
 # Plays at full Master volume, then puts the previous volume back (also if playing fails). The lock
 # makes concurrent requests wait their turn, so one can't save another's "full" as the old volume.
 set -eu
+# Piper phonemizes through espeak-ng and aborts ("Phonemes must be one codepoint") without a UTF-8
+# locale. webhook starts this script with a bare environment, so set it here.
+export LC_ALL=C.UTF-8
 exec 9>/tmp/speak.lock
 flock 9
 text=$(printf '%.300s' "$1")
