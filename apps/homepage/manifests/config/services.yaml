@@ -55,3 +55,7 @@
         description: Debug/echo service
         icon: docker-moby.png
         siteMonitor: https://whoami.home.andreffs.com/health
+    - Speakarino:
+        href: https://speakarino.home.andreffs.com
+        description: Text to speech on mana (POST /hooks/speak, token required)
+        icon: mdi-account-voice
