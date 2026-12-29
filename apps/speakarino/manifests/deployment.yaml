@@ -26,10 +26,17 @@ spec:
             - sh
             - -ec
             - |
-              curl -fsSL https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz | tar -xz -C /piper
+              echo "Downloading Piper (linux/amd64)"
+              curl -fSL --progress-bar -o /piper/piper.tar.gz https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_x86_64.tar.gz
+              echo "Extracting Piper"
+              tar -xzf /piper/piper.tar.gz -C /piper
+              rm /piper/piper.tar.gz
               voice=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alba/medium
-              curl -fsSL -o /piper/voice.onnx "$voice/en_GB-alba-medium.onnx"
-              curl -fsSL -o /piper/voice.onnx.json "$voice/en_GB-alba-medium.onnx.json"
+              echo "Downloading voice en_GB-alba-medium"
+              curl -fSL --progress-bar -o /piper/voice.onnx "$voice/en_GB-alba-medium.onnx"
+              curl -fSL --progress-bar -o /piper/voice.onnx.json "$voice/en_GB-alba-medium.onnx.json"
+              echo "Done, /piper contains:"
+              ls -lh /piper
           volumeMounts:
             - name: piper
               mountPath: /piper
