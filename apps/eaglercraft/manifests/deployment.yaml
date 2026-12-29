@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eaglercraft
+  namespace: eaglercraft
+spec:
+  replicas: 1
+  # RWO volume: the old pod must stop before the new one starts.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: eaglercraft
+  template:
+    metadata:
+      labels:
+        app: eaglercraft
+    spec:
+      # local-path volumes live on one node; mana has the most disk, CPU and RAM.
+      nodeSelector:
+        kubernetes.io/hostname: mana
+      # Gives Paper time to save the world before the pod is killed.
+      terminationGracePeriodSeconds: 45
+      containers:
+        - name: eaglercraft
+          image: ghcr.io/yangchuansheng/eaglerx1.8server:2.2.7@sha256:56ad224a996030b7bfb2837702f065fe88685eda511d7a186812f22dc5cad047
+          env:
+            # 1.8 = Paper 1.8.8, 1.12 = Paper 1.12.2
+            - name: MINECRAFT_VERSION
+              value: "1.8"
+            - name: RCON_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: eaglercraft-rcon  # synced from Bitwarden by externalsecret.yaml
+                  key: password
+          ports:
+            - name: web
+              containerPort: 5200
+            - name: panel
+              containerPort: 5201
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              memory: 2Gi
+          volumeMounts:
+            - name: data
+              mountPath: /eaglerX-1.8-server
+          # The first start copies the server into the empty volume, which takes a minute or so.
+          startupProbe:
+            httpGet:
+              path: /
+              port: web
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: web
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: web
+            periodSeconds: 30
+            timeoutSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: eaglercraft-data

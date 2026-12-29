@@ -35,6 +35,11 @@
         siteMonitor: https://domains.home.andreffs.com
 
 - Apps:
+    - Eaglercraft:
+        href: https://eaglercraft.home.andreffs.com
+        description: Minecraft 1.8 server playable in the browser
+        icon: minecraft.png
+        siteMonitor: https://eaglercraft.home.andreffs.com
     - Home Assistant:
         href: https://homeassistant.home.andreffs.com
         description: Home automation

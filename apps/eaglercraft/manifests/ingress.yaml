@@ -1,0 +1,55 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: eaglercraft
+  namespace: eaglercraft
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    # The game connection is a long-lived WebSocket. The default 60s timeouts would drop players
+    # whenever the connection is idle.
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - eaglercraft.home.andreffs.com
+      secretName: eaglercraft-tls
+  rules:
+    - host: eaglercraft.home.andreffs.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: eaglercraft
+                port:
+                  number: 5200
+---
+# Admin panel of the server (asks for the RCON password). Separate host from the game, because the
+# panel is a different port. TLS ends at the ingress, since the panel itself only speaks plain HTTP.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: eaglercraft-admin
+  namespace: eaglercraft
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - eaglercraft-admin.home.andreffs.com
+      secretName: eaglercraft-admin-tls
+  rules:
+    - host: eaglercraft-admin.home.andreffs.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: eaglercraft
+                port:
+                  number: 5201

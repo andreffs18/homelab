@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: eaglercraft
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    # After external-secrets (wave 1) so the ExternalSecret CRD exists
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/andreffs18/homelab.git
+    targetRevision: master
+    path: apps/eaglercraft/manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: eaglercraft
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
