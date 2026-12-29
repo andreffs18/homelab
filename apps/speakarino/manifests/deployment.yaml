@@ -18,7 +18,8 @@ spec:
       nodeSelector:
         kubernetes.io/hostname: mana
       # Piper (neural text to speech) and its voice are downloaded into a shared folder at every start
-      # (needs internet). The linux/amd64 build matches mana.
+      # (needs internet). The linux/amd64 build matches mana. The voice is pinned to v1.0.0: newer voice
+      # configs use multi-character phonemes (e.g. "aɪ") that this Piper release aborts on.
       initContainers:
         - name: fetch-piper
           image: curlimages/curl:8.10.1
@@ -31,7 +32,7 @@ spec:
               echo "Extracting Piper"
               tar -xzf /piper/piper.tar.gz -C /piper
               rm /piper/piper.tar.gz
-              voice=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alba/medium
+              voice=https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_GB/alba/medium
               echo "Downloading voice en_GB-alba-medium"
               curl -fSL --progress-bar -o /piper/voice.onnx "$voice/en_GB-alba-medium.onnx"
               curl -fSL --progress-bar -o /piper/voice.onnx.json "$voice/en_GB-alba-medium.onnx.json"
