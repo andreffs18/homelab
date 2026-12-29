@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Applied to every resource below, including the generated ConfigMap.
+namespace: speakarino
+
+# ArgoCD runs `kustomize build` on this folder, so only the files listed here are deployed.
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - externalsecret.yaml
+
+configMapGenerator:
+  # Built from config/hooks.yaml. The name gets a content hash and the Deployment reference is
+  # rewritten to match, so editing the hooks restarts the pod.
+  - name: speakarino-config
+    files:
+      - config/hooks.yaml
+      - config/speak.sh

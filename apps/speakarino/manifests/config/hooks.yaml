@@ -1,0 +1,15 @@
+# Test of the speak webhook: same contract as the real one (POST /hooks/speak with an
+# X-Token header and {"message": "..."}), plays the message on the node speakers.
+- id: speak
+  execute-command: /config/speak.sh
+  include-command-output-in-response: true
+  pass-arguments-to-command:
+    - source: payload
+      name: message
+  trigger-rule:
+    match:
+      type: value
+      value: '{{ getenv "TOKEN" }}'
+      parameter:
+        source: header
+        name: X-Token

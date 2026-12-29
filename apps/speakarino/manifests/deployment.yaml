@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: speakarino
+  namespace: speakarino
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: speakarino
+  template:
+    metadata:
+      labels:
+        app: speakarino
+    spec:
+      # The sound card is the node's, so the pod has to run on that node and see /dev/snd.
+      # Without a device plugin that takes a hostPath mount plus privileged (aplay needs root, like
+      # in the Ansible playbooks).
+      nodeSelector:
+        kubernetes.io/hostname: mana
+      containers:
+        - name: webhook
+          image: alpine:3.20
+          # webhook = HTTP server, espeak-ng = text to speech, alsa-utils = aplay. Installed at start
+          # (needs internet), so no custom image is needed for this test.
+          command:
+            - sh
+            - -c
+            - apk add --no-cache webhook espeak-ng alsa-utils && exec webhook -verbose -template -port=9099 -hooks=/config/hooks.yaml
+          securityContext:
+            privileged: true
+          env:
+            - name: TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: speakarino-token  # synced from Bitwarden by externalsecret.yaml
+                  key: token
+          ports:
+            - containerPort: 9099
+              hostPort: 9099  # also reachable on mana's IP
+          volumeMounts:
+            - name: hooks
+              mountPath: /config
+            - name: snd
+              mountPath: /dev/snd
+      volumes:
+        - name: hooks
+          configMap:
+            name: speakarino-config
+            defaultMode: 0555  # speak.sh has to be executable
+        - name: snd
+          hostPath:
+            path: /dev/snd
