@@ -5,8 +5,10 @@ metadata:
   namespace: eaglercraft
 spec:
   # ClusterIP: reachable only through the ingress (https://eaglercraft.home.andreffs.com).
-  # 5200 is the browser client and the game WebSocket, 5201 is the admin panel and 8804 the Plan
-  # dashboard (both plain HTTP, so only expose them through the ingress, which adds TLS).
+  # 5200 is the browser client and the game WebSocket
+  # 5201 the admin panel
+  # 8804 the Plan dashboard
+  # 8123 the Dynmap world map
   type: ClusterIP
   selector:
     app: eaglercraft
@@ -20,3 +22,6 @@ spec:
     - name: plan
       port: 8804
       targetPort: plan
+    - name: map
+      port: 8123
+      targetPort: map
