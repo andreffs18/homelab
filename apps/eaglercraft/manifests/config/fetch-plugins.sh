@@ -35,6 +35,9 @@ fetch EssentialsXSpawn.jar "$essx/EssentialsXSpawn-2.19.7.jar"
 fetch Vault.jar https://github.com/MilkBowl/Vault/releases/download/1.7.3/Vault.jar
 fetch WorldGuard.jar https://maven.enginehub.org/repo/com/sk89q/worldguard/6.1/worldguard-6.1.jar
 
+# Plan: player analytics dashboard (TPS, CPU, RAM, sessions), served on port 8804.
+fetch Plan.jar https://github.com/plan-player-analytics/Plan/releases/download/5.6.2965/Plan-5.6-build-2965.jar
+
 # EssentialsX already has /home and /tpa, so turn off the simple versions that clash with it.
 for jar in SimpleHomes.jar SimpleTpa.jar; do
   if [ -f "$enabled/$jar" ]; then

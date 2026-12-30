@@ -60,3 +60,30 @@ spec:
                 name: eaglercraft
                 port:
                   number: 5201
+---
+# Plan player analytics dashboard (TPS, CPU, RAM, player sessions). Plan itself runs without a login
+# in plain HTTP mode, so keep this one LAN-only and out of any tunnel. TLS ends at the ingress.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: eaglercraft-plan
+  namespace: eaglercraft
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - eaglercraft-plan.home.andreffs.com
+      secretName: eaglercraft-plan-tls
+  rules:
+    - host: eaglercraft-plan.home.andreffs.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: eaglercraft
+                port:
+                  number: 8804

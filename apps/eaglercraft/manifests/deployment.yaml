@@ -22,7 +22,7 @@ spec:
       # Gives Paper time to save the world before the pod is killed.
       terminationGracePeriodSeconds: 45
       initContainers:
-        # Installs the gameplay plugins (EssentialsX, Vault, WorldGuard) on the volume, see
+        # Installs the gameplay plugins (EssentialsX, Vault, WorldGuard, Plan) on the volume, see
         # config/fetch-plugins.sh.
         - name: fetch-plugins
           image: curlimages/curl:8.10.1
@@ -53,6 +53,8 @@ spec:
               containerPort: 5200
             - name: panel
               containerPort: 5201
+            - name: plan
+              containerPort: 8804
           resources:
             requests:
               cpu: 500m
