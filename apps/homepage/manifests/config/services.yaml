@@ -35,11 +35,6 @@
         siteMonitor: https://domains.home.andreffs.com
 
 - Apps:
-    - Eaglercraft:
-        href: https://eaglercraft.home.andreffs.com
-        description: Minecraft 1.8 server playable in the browser
-        icon: minecraft.png
-        siteMonitor: https://eaglercraft.home.andreffs.com
     - Home Assistant:
         href: https://homeassistant.home.andreffs.com
         description: Home automation
@@ -64,3 +59,25 @@
         href: https://speakarino.home.andreffs.com
         description: Text to speech on mana (POST /hooks/speak, token required)
         icon: mdi-account-voice
+
+- Games:
+    - Eaglercraft:
+        href: https://eaglercraft.home.andreffs.com
+        description: Minecraft 1.8 in the browser
+        icon: minecraft.png
+        siteMonitor: https://eaglercraft.home.andreffs.com
+    - Eaglercraft Admin:
+        href: https://eaglercraft.home.andreffs.com/admin
+        description: Server console, players, whitelist, plugins
+        icon: mdi-shield-crown
+        siteMonitor: https://eaglercraft.home.andreffs.com/admin
+    - Eaglercraft Map:
+        href: https://eaglercraft.home.andreffs.com/map
+        description: Live world map (Dynmap)
+        icon: mdi-map
+        siteMonitor: https://eaglercraft.home.andreffs.com/map
+    - Eaglercraft Stats:
+        href: https://eaglercraft.home.andreffs.com/plan
+        description: TPS, CPU, RAM and player sessions (Plan)
+        icon: mdi-chart-areaspline
+        siteMonitor: https://eaglercraft.home.andreffs.com/plan

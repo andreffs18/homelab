@@ -20,6 +20,10 @@ layout:
     style: row
     columns: 3
     icon: mdi-apps
+  Games:
+    style: row
+    columns: 4
+    icon: mdi-gamepad-variant
   Links:
     style: row
     columns: 3
