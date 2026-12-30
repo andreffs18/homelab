@@ -1,0 +1,102 @@
+# Everything lives on one host: https://minecraft.home.andreffs.com
+#   /        (:5200) game client and WebSocket
+#   /admin   (:5201) admin panel, plus /api, which the panel calls on the root of the host
+#   /map/    (:8123) Dynmap world map, prefix removed before it reaches the pod
+#   /plan/   (:8804) Plan analytics dashboard, prefix removed before it reaches the pod
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: minecraft-game
+  namespace: minecraft
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    # The game connection is a long-lived WebSocket so the default 60s timeouts would drop players whenever the connection is idle.
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    # Buffer responses so that the big landing page is not cut off mid-download.
+    nginx.ingress.kubernetes.io/proxy-buffering: "on"
+    nginx.ingress.kubernetes.io/proxy-buffers-number: "8"
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - minecraft.home.andreffs.com
+      secretName: minecraft-tls
+  rules:
+    - host: minecraft.home.andreffs.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: minecraft
+                port:
+                  number: 5200
+          # Admin panel (it asks for the RCON password).
+          # the panel's server answers the game page at "/"
+          # the panel at "/admin", and its scripts calls /api
+          - path: /admin
+            pathType: Prefix
+            backend:
+              service:
+                name: minecraft
+                port:
+                  number: 5201
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: minecraft
+                port:
+                  number: 5201
+---
+# Dynmap lives at "/" in its own server, so /map/x is sent on as /x ($1 is what comes after prefix).
+# Use the address with the slash, /map/: the page uses relative links, so /map without it does not work.
+# use-regex makes ingress-nginx treat ALL paths of this host as regular expressions, not only these.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: minecraft-map
+  namespace: minecraft
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: minecraft.home.andreffs.com
+      http:
+        paths:
+          - path: /map/(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: minecraft
+                port:
+                  number: 8123
+---
+# Plan lives at "/" in its own server, so /plan/x is sent on as /x.
+# Use /plan/ with the slash, same reason as the /map/.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: minecraft-plan
+  namespace: minecraft
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: minecraft.home.andreffs.com
+      http:
+        paths:
+          - path: /plan/(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: minecraft
+                port:
+                  number: 8804

@@ -61,23 +61,23 @@
         icon: mdi-account-voice
 
 - Games:
-    - Eaglercraft:
-        href: https://eaglercraft.home.andreffs.com
+    - Minecraft:
+        href: https://minecraft.home.andreffs.com
         description: Minecraft 1.8 in the browser
         icon: minecraft.png
-        siteMonitor: https://eaglercraft.home.andreffs.com
-    - Eaglercraft Admin:
-        href: https://eaglercraft.home.andreffs.com/admin
+        siteMonitor: https://minecraft.home.andreffs.com
+    - Minecraft Admin:
+        href: https://minecraft.home.andreffs.com/admin
         description: Server console, players, whitelist, plugins
         icon: mdi-shield-crown
-        siteMonitor: https://eaglercraft.home.andreffs.com/admin
-    - Eaglercraft Map:
-        href: https://eaglercraft.home.andreffs.com/map
+        siteMonitor: https://minecraft.home.andreffs.com/admin
+    - Minecraft Map:
+        href: https://minecraft.home.andreffs.com/map
         description: Live world map (Dynmap)
         icon: mdi-map
-        siteMonitor: https://eaglercraft.home.andreffs.com/map
-    - Eaglercraft Stats:
-        href: https://eaglercraft.home.andreffs.com/plan
+        siteMonitor: https://minecraft.home.andreffs.com/map
+    - Minecraft Stats:
+        href: https://minecraft.home.andreffs.com/plan
         description: TPS, CPU, RAM and player sessions (Plan)
         icon: mdi-chart-areaspline
-        siteMonitor: https://eaglercraft.home.andreffs.com/plan
+        siteMonitor: https://minecraft.home.andreffs.com/plan

@@ -1,9 +1,8 @@
-# World, plugins and server config. The image uses about 400 MB after first start.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: eaglercraft-data
-  namespace: eaglercraft
+  name: minecraft-data
+  namespace: minecraft
 spec:
   accessModes:
     - ReadWriteOnce

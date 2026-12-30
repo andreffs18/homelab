@@ -1,8 +1,8 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: eaglercraft
-  namespace: eaglercraft
+  name: minecraft
+  namespace: minecraft
 spec:
   replicas: 1
   # RWO volume: the old pod must stop before the new one starts.
@@ -10,11 +10,11 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app: eaglercraft
+      app: minecraft
   template:
     metadata:
       labels:
-        app: eaglercraft
+        app: minecraft
     spec:
       # local-path volumes live on one node; mana has the most disk, CPU and RAM.
       nodeSelector:
@@ -22,8 +22,7 @@ spec:
       # Gives Paper time to save the world before the pod is killed.
       terminationGracePeriodSeconds: 45
       initContainers:
-        # Installs the gameplay plugins (EssentialsX, Vault, WorldGuard, Plan) on the volume, see
-        # config/fetch-plugins.sh.
+        # Installs the gameplay plugins (EssentialsX, Vault, WorldGuard, Plan) on the volume, see config/fetch-plugins.sh.
         - name: fetch-plugins
           image: curlimages/curl:8.10.1
           securityContext:
@@ -37,7 +36,7 @@ spec:
             - name: scripts
               mountPath: /scripts
       containers:
-        - name: eaglercraft
+        - name: minecraft
           image: ghcr.io/yangchuansheng/eaglerx1.8server:2.2.7@sha256:56ad224a996030b7bfb2837702f065fe88685eda511d7a186812f22dc5cad047
           env:
             # 1.8 = Paper 1.8.8, 1.12 = Paper 1.12.2
@@ -46,7 +45,7 @@ spec:
             - name: RCON_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: eaglercraft-rcon  # synced from Bitwarden by externalsecret.yaml
+                  name: minecraft-rcon  # synced from Bitwarden by externalsecret.yaml
                   key: password
           ports:
             - name: web
@@ -87,7 +86,7 @@ spec:
       volumes:
         - name: scripts
           configMap:
-            name: eaglercraft-scripts
+            name: minecraft-scripts
         - name: data
           persistentVolumeClaim:
-            claimName: eaglercraft-data
+            claimName: minecraft-data
