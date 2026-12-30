@@ -1,0 +1,46 @@
+#!/bin/sh
+# Adds gameplay plugins to the server's plugin folder on the volume (the image's plugin repository,
+# which server-1.8/plugins points to). Versions are the ones that run on Paper 1.8.8. Existing jars
+# are kept, so it only downloads what is missing.
+set -eu
+
+# The image only initializes an EMPTY volume, so on the very first start there is nothing to add
+# to yet. Restart the pod once after the first start to install the plugins.
+if [ ! -f /data/script/start_server.sh ]; then
+  echo "Volume not initialized yet, skipping. Restart the pod after the first start."
+  exit 0
+fi
+
+enabled=/data/server-data/plugins-1.8/enabled
+disabled=/data/server-data/plugins-1.8/disabled
+
+# fetch <file name> <url>
+fetch() {
+  if [ -f "$enabled/$1" ]; then
+    echo "Already there: $1"
+  else
+    echo "Downloading $1"
+    curl -fSL --progress-bar -o "$enabled/$1.part" "$2"
+    mv "$enabled/$1.part" "$enabled/$1"
+  fi
+}
+
+# EssentialsX: homes, tpa, warps, spawn, kits, economy, chat formatting
+essx=https://github.com/EssentialsX/Essentials/releases/download/2.19.7
+fetch EssentialsX.jar "$essx/EssentialsX-2.19.7.jar"
+fetch EssentialsXChat.jar "$essx/EssentialsXChat-2.19.7.jar"
+fetch EssentialsXSpawn.jar "$essx/EssentialsXSpawn-2.19.7.jar"
+
+# Vault: lets plugins share the economy. WorldGuard: region protection against griefing.
+fetch Vault.jar https://github.com/MilkBowl/Vault/releases/download/1.7.3/Vault.jar
+fetch WorldGuard.jar https://maven.enginehub.org/repo/com/sk89q/worldguard/6.1/worldguard-6.1.jar
+
+# EssentialsX already has /home and /tpa, so turn off the simple versions that clash with it.
+for jar in SimpleHomes.jar SimpleTpa.jar; do
+  if [ -f "$enabled/$jar" ]; then
+    echo "Disabling $jar (replaced by EssentialsX)"
+    mv "$enabled/$jar" "$disabled/$jar"
+  fi
+done
+
+ls -lh "$enabled"/*.jar

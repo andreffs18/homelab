@@ -11,3 +11,11 @@ resources:
   - deployment.yaml
   - service.yaml
   - ingress.yaml
+
+configMapGenerator:
+  # Built from a real file so the script gets syntax highlighting and linting. The ConfigMap name
+  # gets a content hash and the Deployment reference is rewritten to match, so editing the script
+  # restarts the pod and the init container runs the new version.
+  - name: eaglercraft-scripts
+    files:
+      - config/fetch-plugins.sh
