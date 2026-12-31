@@ -19,6 +19,8 @@ spec:
           service:
             type: LoadBalancer
             loadBalancerIP: 192.168.1.151
+            # Announce the IP from the node where the ingress controller is running.
+            externalTrafficPolicy: Local
           ingressClassResource:
             default: true
           # Kernel 7.0.0-43 + containerd's default AppArmor profile denies the
