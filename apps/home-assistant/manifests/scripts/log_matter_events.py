@@ -22,6 +22,9 @@ URL = os.environ.get("MATTER_URL", "ws://localhost:5580/ws")  # override to run 
 RETRY_DELAY = 10
 # Basic Information cluster (0x28): attribute 5 = NodeLabel, 3 = ProductName
 LABEL_ATTRIBUTES = ("0/40/5", "0/40/3")
+# Electrical Power (0x90) and Energy (0x91) Measurement clusters: the smart plugs report these every few seconds
+# and they drowned out everything else (about 80% of the log). Set IGNORED_CLUSTERS="" to log them again.
+IGNORED_CLUSTERS = {int(item) for item in os.environ.get("IGNORED_CLUSTERS", "144,145").split(",") if item}
 # Switch cluster (0x3B) event ids, the ones buttons emit
 SWITCH_CLUSTER = 59
 SWITCH_EVENTS = {
@@ -57,10 +60,14 @@ def handle(nodes, message):
     event, data = message["event"], message["data"]
     if event == "node_event":
         cluster, event_id = data["cluster_id"], data["event_id"]
+        if cluster in IGNORED_CLUSTERS:
+            return
         what = f"Switch: {SWITCH_EVENTS.get(event_id, event_id)}" if cluster == SWITCH_CLUSTER else f"cluster {cluster} event {event_id}"
         log(kind="EVENT", text=f"{who(nodes=nodes, node_id=data['node_id'])} ep {data['endpoint_id']} {what} data={data.get('data')}")
     elif event == "attribute_updated":
         node_id, path, value = data
+        if int(path.split("/")[1]) in IGNORED_CLUSTERS:
+            return
         log(kind="ATTR", text=f"{who(nodes=nodes, node_id=node_id)} {path} = {value!r}")
     elif event in ("node_added", "node_updated"):
         previous = nodes.get(data["node_id"], {}).get("available")
