@@ -22,6 +22,10 @@ configMapGenerator:
   - name: matter-ping-script
     files:
       - scripts/ping_matter_nodes.py
+  # Same pattern for the event-log sidecar; separate ConfigMap so editing one script doesn't restart for the other.
+  - name: matter-event-log-script
+    files:
+      - scripts/log_matter_events.py
   # Script of the custom-components-installer init container (HACS, IKEA Bilresa)
   - name: ha-install-scripts
     files:
