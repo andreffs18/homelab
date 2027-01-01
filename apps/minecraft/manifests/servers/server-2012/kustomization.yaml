@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ../../server
   - ingress-map.yaml
+  - ingress-fullmap.yaml
 
 nameSuffix: -server-2012
 

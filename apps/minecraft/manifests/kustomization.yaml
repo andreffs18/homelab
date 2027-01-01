@@ -21,3 +21,5 @@ configMapGenerator:
     files:
       - config/fetch-plugins.sh
       - config/eaglercraft_opts.js
+      - config/fullmap.py
+      - config/fullmap.sh

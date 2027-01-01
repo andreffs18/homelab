@@ -76,6 +76,11 @@
         description: Live world map (Dynmap)
         icon: mdi-map
         siteMonitor: https://minecraft.home.andreffs.com/map
+    - Minecraft Full Map:
+        href: https://minecraft.home.andreffs.com/full-map/
+        description: Whole world, Nether and End, with pins on builds and hidden rooms
+        icon: mdi-earth
+        siteMonitor: https://minecraft.home.andreffs.com/full-map/
     - Minecraft Stats:
         href: https://minecraft.home.andreffs.com/plan
         description: TPS, CPU, RAM and player sessions (Plan)

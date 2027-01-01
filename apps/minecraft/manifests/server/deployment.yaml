@@ -81,6 +81,37 @@ spec:
               port: web
             periodSeconds: 30
             timeoutSeconds: 10
+        # Renders the full map of this server into web-1.8/full-map/ (served at /full-map/), now and then every
+        # INTERVAL_HOURS, see config/fullmap.sh and config/fullmap.py.
+        - name: full-map
+          image: ghcr.io/yangchuansheng/eaglerx1.8server:2.2.7@sha256:56ad224a996030b7bfb2837702f065fe88685eda511d7a186812f22dc5cad047
+          command:
+            - sh
+            - /scripts/fullmap.sh
+          env:
+            - name: INTERVAL_HOURS
+              value: "6"
+            - name: ZOOMIN  # extra zoom levels of the map: 2 = 4 pixels per block, 3 = 8 pixels (about 3 times the size)
+              value: "3"
+            - name: DOTNET_PROCESSOR_COUNT  # keeps the renderer off the CPU that Paper needs
+              value: "2"
+          securityContext:
+            # .NET programs crash at random under containerd's default AppArmor profile on this kernel (segmentation
+            # fault after a second, I saw it in this pod). Same workaround as apps/jellyfin.
+            appArmorProfile:
+              type: Unconfined
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 1Gi
+          volumeMounts:
+            - name: data
+              mountPath: /eaglerX-1.8-server
+            - name: scripts
+              mountPath: /scripts
       volumes:
         - name: scripts
           configMap:

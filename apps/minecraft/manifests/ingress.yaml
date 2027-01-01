@@ -33,6 +33,8 @@ metadata:
       rewrite ^/creative/map$ /creative/map/ redirect;
       rewrite ^/server-2014/map$ /server-2014/map/ redirect;
       rewrite ^/plan$ /plan/ redirect;
+      rewrite ^/((server-2012|server-2013|mostwanted|creative|server-2014)/)?full-map$ /$1full-map/ redirect;
+      rewrite ^/((server-2012|server-2013|mostwanted|creative|server-2014)/)?full-map/(overworld|nether|end)$ /$1full-map/$3/ redirect;
 spec:
   ingressClassName: nginx
   tls:
