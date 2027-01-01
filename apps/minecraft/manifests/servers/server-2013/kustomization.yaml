@@ -1,0 +1,33 @@
+# Server "server-2013": the same server as ../../server with its own names, labels and node.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../server
+  - ingress-map.yaml
+
+nameSuffix: -server-2013
+
+patches:
+  # The app label must differ from the main server's, or its Service would also pick this pod.
+  - target:
+      kind: Deployment
+      name: minecraft
+    patch: |-
+      - op: replace
+        path: /spec/selector/matchLabels/app
+        value: minecraft-server-2013
+      - op: replace
+        path: /spec/template/metadata/labels/app
+        value: minecraft-server-2013
+      # The volume lives on one node (local-path), so the node is chosen here.
+      - op: replace
+        path: /spec/template/spec/nodeSelector/kubernetes.io~1hostname
+        value: mono
+  - target:
+      kind: Service
+      name: minecraft
+    patch: |-
+      - op: replace
+        path: /spec/selector/app
+        value: minecraft-server-2013

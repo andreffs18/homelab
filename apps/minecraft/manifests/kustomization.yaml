@@ -7,12 +7,17 @@ namespace: minecraft
 resources:
   - namespace.yaml
   - externalsecret.yaml
-  - pvc.yaml
-  - deployment.yaml
-  - service.yaml
+  # The main server, and one folder per extra server with an old world (see servers/).
+  - server
+  - servers/server-2012
+  - servers/server-2013
+  - servers/server-2014
+  - servers/mostwanted
+  - servers/creative
   - ingress.yaml
 
 configMapGenerator:
   - name: minecraft-scripts
     files:
       - config/fetch-plugins.sh
+      - config/eaglercraft_opts.js

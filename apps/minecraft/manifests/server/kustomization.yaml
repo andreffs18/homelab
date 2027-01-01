@@ -1,0 +1,9 @@
+# One Minecraft server (pod, Service and volume). Used as it is for the main server, and by
+# servers/<id>/ with a name suffix for the others.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml

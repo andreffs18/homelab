@@ -1,7 +1,9 @@
 #!/bin/sh
-# Adds gameplay plugins to the server's plugin folder on the volume (the image's plugin repository,
-# which server-1.8/plugins points to). Versions are the ones that run on Paper 1.8.8. Existing jars
-# are kept, so it only downloads what is missing.
+# Prepares the volume before Paper starts:
+#  1. installs worlds that were uploaded while the server was running,
+#  2. adds gameplay plugins to the server's plugin folder (the image's plugin repository, which
+#     server-1.8/plugins points to). Versions are the ones that run on Paper 1.8.8. Existing jars are
+#     kept, so it only downloads what is missing.
 set -eu
 
 # The image only initializes an EMPTY volume, so on the very first start there is nothing to add
@@ -9,6 +11,31 @@ set -eu
 if [ ! -f /data/script/start_server.sh ]; then
   echo "Volume not initialized yet, skipping. Restart the pod after the first start."
   exit 0
+fi
+
+# Worlds uploaded by scripts/minecraft-upload-world.sh wait in /data/incoming while the server runs.
+# They are swapped in here, before Paper starts, so the running server never sees half-copied files.
+# The old worlds go to /data/world-backups/<date>. server.properties.set holds lines like gamemode=1.
+incoming=/data/incoming
+server_dir=/data/server-1.8
+if [ -d "$incoming/world" ]; then
+  backup="/data/world-backups/$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "$backup"
+  for w in world world_nether world_the_end; do
+    [ -d "$server_dir/$w" ] && mv "$server_dir/$w" "$backup/$w"
+    [ -d "$incoming/$w" ] && mv "$incoming/$w" "$server_dir/$w"
+  done
+  if [ -f "$incoming/server.properties.set" ]; then
+    while IFS='=' read -r key value; do
+      [ -n "$key" ] || continue
+      # drop the old line and add the new one (no sed -i, so it behaves the same everywhere)
+      grep -v "^$key=" "$server_dir/server.properties" > "$server_dir/server.properties.new" || true
+      echo "$key=$value" >> "$server_dir/server.properties.new"
+      mv "$server_dir/server.properties.new" "$server_dir/server.properties"
+    done < "$incoming/server.properties.set"
+  fi
+  rm -rf "$incoming"
+  echo "Installed the uploaded worlds, the old ones are in $backup"
 fi
 
 enabled=/data/server-data/plugins-1.8/enabled
@@ -55,5 +82,10 @@ if [ -f "$plan_config" ]; then
 else
   echo "Plan config not created yet, skipping. Restart the pod once after the first start."
 fi
+
+# The server list of the browser client (Multiplayer screen). Every server gets it, but only the one
+# that serves the page (the main one) shows it. Browsers cache the page files for an hour.
+cp /scripts/eaglercraft_opts.js /data/web-1.8/eaglercraft_opts.js
+echo "Client options: server list updated"
 
 ls -lh "$enabled"/*.jar

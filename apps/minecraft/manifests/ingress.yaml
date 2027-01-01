@@ -1,7 +1,9 @@
 # Everything lives on one host: https://minecraft.home.andreffs.com
-#   /        (:5200) game client and WebSocket
+#   /        (:5200) game client and WebSocket of the main server
+#   /<id>    (:5200) game WebSocket of the other servers (server-2012, server-2013, mostwanted, creative, server-2014), one Service each; they are listed in config/eaglercraft_opts.js
 #   /admin   (:5201) admin panel, plus /api, which the panel calls on the root of the host
 #   /map     (:5201) Dynmap world map, through the admin panel's /dynmap/ proxy (Dynmap stays on localhost)
+#   /<id>/map (:5201 of that server) the same for the other servers, see servers/<id>/ingress-map.yaml
 #   /plan    (:8804) Plan analytics dashboard, prefix removed before it reaches the pod
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -19,11 +21,17 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
     # Rewrites done before the request is routed (needs allowSnippetAnnotations on the controller):
     #   /map -> /map/   because the Dynmap page uses relative links, it only works with the slash
+    #   /<id>/map -> /<id>/map/   the same for the map of each other server
     #   /map/x -> /dynmap/x   the path the admin panel proxies to Dynmap
     #   /plan -> /plan/   same reason as the map
     nginx.ingress.kubernetes.io/server-snippet: |
       rewrite ^/map$ /map/ redirect;
       rewrite ^/map/(.*)$ /dynmap/$1 last;
+      rewrite ^/server-2012/map$ /server-2012/map/ redirect;
+      rewrite ^/server-2013/map$ /server-2013/map/ redirect;
+      rewrite ^/mostwanted/map$ /mostwanted/map/ redirect;
+      rewrite ^/creative/map$ /creative/map/ redirect;
+      rewrite ^/server-2014/map$ /server-2014/map/ redirect;
       rewrite ^/plan$ /plan/ redirect;
 spec:
   ingressClassName: nginx
@@ -42,9 +50,45 @@ spec:
                 name: minecraft
                 port:
                   number: 5200
+          - path: /server-2012
+            pathType: Prefix
+            backend:
+              service:
+                name: minecraft-server-2012
+                port:
+                  number: 5200
+          - path: /server-2013
+            pathType: Prefix
+            backend:
+              service:
+                name: minecraft-server-2013
+                port:
+                  number: 5200
+          - path: /server-2014
+            pathType: Prefix
+            backend:
+              service:
+                name: minecraft-server-2014
+                port:
+                  number: 5200
+          - path: /mostwanted
+            pathType: Prefix
+            backend:
+              service:
+                name: minecraft-mostwanted
+                port:
+                  number: 5200
+          - path: /creative
+            pathType: Prefix
+            backend:
+              service:
+                name: minecraft-creative
+                port:
+                  number: 5200
           # Admin panel (it asks for the RCON password).
           # the panel's server answers the game page at "/"
           # the panel at "/admin", and its scripts calls /api
+          # Game WebSocket of the other servers, one path each. The server accepts any path.
           - path: /admin
             pathType: Prefix
             backend:

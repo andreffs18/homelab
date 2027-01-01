@@ -1,0 +1,25 @@
+# Dynmap world map of this server at /mostwanted/map/. The admin panel (5201) proxies Dynmap at /dynmap/, so
+# /mostwanted/map/x is sent on as /dynmap/x ($1 is what comes after the prefix). The page uses relative
+# links, so it needs the slash: /mostwanted/map is redirected to it by the snippet on the minecraft-game
+# Ingress. Name and backend get the server's suffix from the kustomization.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: minecraft-map
+  namespace: minecraft
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /dynmap/$1
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: minecraft.home.andreffs.com
+      http:
+        paths:
+          - path: /mostwanted/map/(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: minecraft
+                port:
+                  number: 5201
