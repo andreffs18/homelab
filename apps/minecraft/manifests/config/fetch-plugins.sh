@@ -46,15 +46,14 @@ for jar in SimpleHomes.jar SimpleTpa.jar; do
   fi
 done
 
-# Dynmap only listens on the pod's loopback address by default, so the ingress cannot reach it (502).
-# 0.0.0.0 means every interface of this pod (not the pod's IP, which changes on every restart); who can
-# reach it is decided by the Service. The file only exists after Dynmap has run once.
-dynmap_config="$enabled/dynmap/configuration.txt"
-if [ -f "$dynmap_config" ]; then
-  sed -i -E 's/^#? *webserver-bindaddress:.*/webserver-bindaddress: 0.0.0.0/' "$dynmap_config"
-  echo "Dynmap: $(grep -E '^webserver-bindaddress:' "$dynmap_config")"
+# Plan names the server "Server 1" while ServerName is its default, "Plan". The name is part of the
+# dashboard address (/server/<name>). The file only exists after Plan has run once.
+plan_config="$enabled/Plan/config.yml"
+if [ -f "$plan_config" ]; then
+  sed -i -E 's/^( *ServerName:).*/\1 Minecraft/' "$plan_config"
+  echo "Plan: $(grep -E '^ *ServerName:' "$plan_config")"
 else
-  echo "Dynmap config not created yet, skipping. Restart the pod once after the first start."
+  echo "Plan config not created yet, skipping. Restart the pod once after the first start."
 fi
 
 ls -lh "$enabled"/*.jar

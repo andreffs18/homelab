@@ -54,8 +54,6 @@ spec:
               containerPort: 5201
             - name: plan
               containerPort: 8804
-            - name: map
-              containerPort: 8123
           resources:
             requests:
               cpu: 500m

@@ -16,6 +16,9 @@ spec:
     helm:
       values: |
         controller:
+          # Lets an Ingress carry raw nginx config (server-snippet). Off by default because a snippet can
+          # read every Secret the controller can; fine here, since only this repo creates Ingresses.
+          allowSnippetAnnotations: true
           service:
             type: LoadBalancer
             loadBalancerIP: 192.168.1.151
