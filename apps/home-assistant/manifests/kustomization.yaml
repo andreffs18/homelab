@@ -33,10 +33,13 @@ configMapGenerator:
 
 
 # Image versions live here, not in the StatefulSets (which keep `:stable` as a placeholder).
-# To upgrade, change the tag, push and ArgoCD rolls it out. Both containers of the matter-server pod
-# (server and ping sidecar) use the same image, so one entry covers both.
+# To upgrade, change the tag, push and ArgoCD rolls it out.
 images:
   - name: ghcr.io/home-assistant/home-assistant
     newTag: 2026.12.4
+  # The Matter server itself (matter.js). Replaced python-matter-server, which is archived (last release 8.1.2).
+  - name: ghcr.io/matter-js/matterjs-server
+    newTag: 1.6.2
+  # Only the two sidecars (ping-nodes, event-log) still use this, as a Python runtime with aiohttp.
   - name: ghcr.io/home-assistant-libs/python-matter-server
     newTag: 8.1.0

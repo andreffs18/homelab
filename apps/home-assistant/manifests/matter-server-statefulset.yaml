@@ -24,34 +24,53 @@ spec:
       # and a Bluetooth adapter (hci0) for commissioning.
       nodeSelector:
         kubernetes.io/hostname: mono
+      initContainers:
+        # matterjs-server runs as uid 1000 (the Python server ran as root), so hand the existing data files
+        # (root-owned, mode 600) over to it. Harmless on later starts.
+        - name: fix-data-permissions
+          image: alpine:3.19
+          command: [sh, -c, "chown -R 1000:1000 /data"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
       containers:
+        # matterjs-server (matter.js rewrite) replaces the archived python-matter-server. It is a drop-in
+        # replacement: same WebSocket API on 5580, and on the first start it migrates the Python data files
+        # (chip.json and <number>.json) in /data. Do not run both servers on the same data.
         - name: matter-server
-          image: ghcr.io/home-assistant-libs/python-matter-server:stable
-          args:
-            - --storage-path=/data
-            - --paa-root-cert-dir=/data/credentials
-            - --bluetooth-adapter=0
+          image: ghcr.io/matter-js/matterjs-server:stable
+          env:
+            - name: STORAGE_PATH
+              value: /data
+            # Interface for Matter mDNS; the node has flannel/cni interfaces too. mono's wired port.
+            - name: PRIMARY_INTERFACE
+              value: enp1s0f0
+            # BLE commissioning, unprivileged: talk to the host's BlueZ over D-Bus (mounted read-only below)
+            - name: BLUETOOTH_ADAPTER
+              value: "0"
+            - name: NOBLE_BINDINGS
+              value: dbus
           ports:
             - name: ws
               containerPort: 5580
               hostPort: 5580
-          securityContext:
-            # Required for Bluetooth (BLE commissioning) access
-            privileged: true
           volumeMounts:
             - name: data
               mountPath: /data
             - name: bluetooth
               mountPath: /run/dbus
+              readOnly: true
+          # More than the Python server needed: the first start migrates and re-interviews every node.
           resources:
             requests:
-              memory: 64Mi
+              memory: 128Mi
               cpu: 100m
             limits:
-              memory: 256Mi
-              cpu: 500m
+              memory: 1Gi
+              cpu: "1"
         # Pings every Matter node after each server (re)start so devices reconnect sooner.
-        # Same image as the server so aiohttp is already available; hostNetwork makes localhost work.
+        # Uses the (archived) Python Matter Server image only as a Python runtime with aiohttp already installed;
+        # hostNetwork makes localhost work.
         - name: ping-nodes
           image: ghcr.io/home-assistant-libs/python-matter-server:stable
           command: [python, /scripts/ping_matter_nodes.py]
