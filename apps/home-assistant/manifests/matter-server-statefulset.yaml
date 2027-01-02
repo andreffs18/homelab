@@ -20,8 +20,7 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       # Pin to the same node as Home Assistant if using Bluetooth commissioning
       # Pinned to mono: the data volume is a local-path PVC on mono (moved from mene, which kept rebooting), so the
-      # volume already forces this node. The selector makes a rebuild (new PVC) land here too, with a wired link
-      # and a Bluetooth adapter (hci0) for commissioning.
+      # volume already forces this node. The selector makes a rebuild (new PVC) land here too, on a wired link.
       nodeSelector:
         kubernetes.io/hostname: mono
       initContainers:
@@ -45,11 +44,9 @@ spec:
             # Interface for Matter mDNS; the node has flannel/cni interfaces too. mono's wired port.
             - name: PRIMARY_INTERFACE
               value: enp1s0f0
-            # BLE commissioning, unprivileged: talk to the host's BlueZ over D-Bus (mounted read-only below)
-            - name: BLUETOOTH_ADAPTER
-              value: "0"
-            - name: NOBLE_BINDINGS
-              value: dbus
+            # No BLE commissioning (BLUETOOTH_ADAPTER / NOBLE_BINDINGS=dbus): over the host's D-Bus the server
+            # crashed in a loop ("Unhandled error: write EPIPE" from dbus-next). Commission new devices from the
+            # phone app instead; the phone does the Bluetooth step.
           ports:
             - name: ws
               containerPort: 5580
@@ -57,9 +54,6 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
-            - name: bluetooth
-              mountPath: /run/dbus
-              readOnly: true
           # More than the Python server needed: the first start migrates and re-interviews every node.
           resources:
             requests:
@@ -106,10 +100,6 @@ spec:
         - name: matter-ping-script
           configMap:
             name: matter-ping-script
-        # D-Bus socket so matter-server can talk to BlueZ for BLE commissioning
-        - name: bluetooth
-          hostPath:
-            path: /run/dbus
   volumeClaimTemplates:
     - metadata:
         name: data
