@@ -37,6 +37,6 @@ configMapGenerator:
 # (server and ping sidecar) use the same image, so one entry covers both.
 images:
   - name: ghcr.io/home-assistant/home-assistant
-    newTag: 2026.10.1
+    newTag: 2026.12.4
   - name: ghcr.io/home-assistant-libs/python-matter-server
     newTag: 8.1.0

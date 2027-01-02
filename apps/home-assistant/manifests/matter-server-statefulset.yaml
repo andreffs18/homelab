@@ -19,8 +19,11 @@ spec:
       # Ensures in-cluster DNS still works with hostNetwork
       dnsPolicy: ClusterFirstWithHostNet
       # Pin to the same node as Home Assistant if using Bluetooth commissioning
-      # nodeSelector:
-      #   kubernetes.io/hostname: mene
+      # Pinned to mono: the data volume is a local-path PVC on mono (moved from mene, which kept rebooting), so the
+      # volume already forces this node. The selector makes a rebuild (new PVC) land here too, with a wired link
+      # and a Bluetooth adapter (hci0) for commissioning.
+      nodeSelector:
+        kubernetes.io/hostname: mono
       containers:
         - name: matter-server
           image: ghcr.io/home-assistant-libs/python-matter-server:stable
