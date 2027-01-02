@@ -79,6 +79,11 @@ plan_config="$enabled/Plan/config.yml"
 if [ -f "$plan_config" ]; then
   sed -i -E 's/^( *ServerName:).*/\1 Minecraft/' "$plan_config"
   echo "Plan: $(grep -E '^ *ServerName:' "$plan_config")"
+  # The dashboard is served under /plan (see ingress.yaml). Plan only rewrites the absolute /static, /manifest.json
+  # and /v1 links of its page to /plan/... when the public address, with its path, is set as the alternative IP.
+  # Without it the browser asks the game client at "/" for those files and the page stays blank.
+  sed -i -E '/^ +Alternative_IP:/,/^ +Internal_IP:/{s|^( *Enabled:).*|\1 true|;s|^( *Address:).*|\1 minecraft.home.andreffs.com/plan|}' "$plan_config"
+  echo "Plan: $(sed -n -E '/^ +Alternative_IP:/,/^ +Internal_IP:/p' "$plan_config" | grep -E 'Enabled:|Address:')"
 else
   echo "Plan config not created yet, skipping. Restart the pod once after the first start."
 fi
